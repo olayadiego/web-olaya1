@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F5F7">
+  <meta name="description" content="A simple pantry, shopping list, and recipe planner that keeps your food organized.">
+  <title>Pantry — Food &amp; meal planner</title>
+  <link rel="stylesheet" href="base.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#pantry-view" aria-label="Pantry home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="3.5" width="16" height="17" rx="3" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M4.5 9.5h15M12 9.5v10.3M8 6.5h.01M16 6.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Pantry</span>
+        </a>
+        <nav class="segmented-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-view="pantry" aria-current="page">
+          <span>My Pantry</span><span class="nav-count" id="pantry-count">0</span>
+        </button>
+        <button class="nav-link" type="button" data-view="shopping">
+          <span>Shopping List</span><span class="nav-count" id="shopping-count">0</span>
+        </button>
+        <button class="nav-link" type="button" data-view="recipes">
+          <span>Suggested Recipes</span>
+        </button>
+        <button class="nav-link" type="button" data-view="expiring">
+          <span>Expiring Soon</span><span class="nav-count warning-count" id="expiring-count">0</span>
+        </button>
+        </nav>
+        <div class="topbar-right">
+          <span class="today-label" id="today-label"></span>
+          <div class="profile-wrap" id="profile-wrap">
+            <button class="profile-trigger" id="profile-trigger" type="button" aria-label="Open profile menu" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu">
+              <span id="profile-initials">KG</span>
+            </button>
+            <div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile menu" hidden></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <section class="view active" id="pantry-view" aria-labelledby="pantry-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">KEEP IT FRESH</p>
+            <h1 id="pantry-title">My Pantry<span class="heading-period">.</span></h1>
+            <p class="page-subtitle">A little clarity for your kitchen, and a lot less food waste.</p>
+          </div>
+          <div class="heading-stat"><span class="stat-number" id="pantry-stat">0</span><span>items on hand</span></div>
+        </div>
+
+        <div class="pantry-summary" id="pantry-summary"></div>
+        <section class="panel add-panel" aria-labelledby="add-food-title">
+          <div class="panel-heading">
+            <div class="section-title-wrap"><span class="section-mark" aria-hidden="true">＋</span><div><h2 id="add-food-title">Add to your pantry</h2><p>Keep track of what you have at home.</p></div></div>
+            <span class="panel-kicker">NEW ITEM</span>
+          </div>
+          <form id="pantry-form" class="pantry-form" novalidate>
+            <label class="field field-name"><span>Food name</span><input id="food-name" name="name" type="text" placeholder="e.g. Ripe avocados" required maxlength="60"></label>
+            <label class="field field-quantity"><span>Quantity</span><input id="food-quantity" name="quantity" type="number" min="1" step="1" value="1" required></label>
+            <label class="field field-category"><span>Category</span><select id="food-category" name="category" required><option>Fridge</option><option>Freezer</option><option>Dry Pantry</option><option>Produce</option></select></label>
+            <label class="field field-date"><span>Best before</span><input id="food-expiry" name="expiry" type="date"></label>
+            <button class="button button-primary add-button" type="submit"><span aria-hidden="true">＋</span> Add item</button>
+          </form>
+        </section>
+
+        <div class="list-toolbar">
+          <div><h2 class="list-title">Your food <span class="muted-count" id="visible-count"></span></h2></div>
+          <div class="toolbar-controls">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="pantry-search" type="search" placeholder="Search your pantry" aria-label="Search your pantry"></label>
+            <label class="sr-only" for="category-filter">Filter by category</label>
+            <select class="filter-select" id="category-filter"><option value="All">All categories</option><option>Fridge</option><option>Freezer</option><option>Dry Pantry</option><option>Produce</option></select>
+          </div>
+        </div>
+        <div id="pantry-list" class="pantry-grid"></div>
+      </section>
+
+      <section class="view" id="shopping-view" aria-labelledby="shopping-title" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">THE NEXT LITTLE SHOP</p><h1 id="shopping-title">Shopping List<span class="heading-period">.</span></h1><p class="page-subtitle">A thoughtful list makes the trip a little easier.</p></div>
+          <div class="heading-stat"><span class="stat-number" id="shopping-stat">0</span><span>things to pick up</span></div>
+        </div>
+        <section class="panel shopping-add-panel" aria-labelledby="add-shopping-title">
+          <div class="panel-heading"><div class="section-title-wrap"><span class="section-mark" aria-hidden="true">＋</span><div><h2 id="add-shopping-title">Add to your list</h2><p>Remember the good stuff.</p></div></div><span class="panel-kicker">QUICK ADD</span></div>
+          <form id="shopping-form" class="shopping-form" novalidate>
+            <label class="field shopping-name"><span>Product</span><input id="shopping-name" name="name" type="text" placeholder="e.g. Oat milk" required maxlength="60"></label>
+            <label class="field shopping-price"><span id="shopping-price-label">Estimated price (CZK Kč)</span><input id="shopping-price" name="price" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
+            <button class="button button-primary" type="submit"><span aria-hidden="true">＋</span> Add to list</button>
+          </form>
+        </section>
+        <div class="shopping-overview">
+          <div><h2 class="list-title">Your list <span class="muted-count" id="shopping-items-count"></span></h2><p class="section-caption">Tap an item when it finds its way into your basket.</p></div>
+          <div class="shopping-money-controls">
+            <label class="currency-picker"><span>Currency</span><select id="shopping-currency" aria-label="Shopping list currency"><option value="CZK">CZK (Kč)</option><option value="EUR">EUR (€)</option><option value="USD">USD ($)</option></select></label>
+            <div class="shopping-total"><span>ESTIMATED TOTAL</span><strong id="shopping-total">0 Kč</strong></div>
+            <p class="currency-note">Converted estimates use 1 EUR = 25 CZK and 1 EUR = 1.08 USD.</p>
+          </div>
+        </div>
+        <div id="shopping-list" class="shopping-list"></div>
+        <div class="shopping-actions" id="shopping-actions" hidden><span id="bought-count">0 items selected</span><button class="button button-primary" id="move-bought" type="button">Move bought items to pantry <span aria-hidden="true">→</span></button></div>
+      </section>
+
+      <section class="view" id="recipes-view" aria-labelledby="recipes-title" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">GOOD THINGS, MADE AT HOME</p><h1 id="recipes-title">Suggested Recipes<span class="heading-period">.</span></h1><p class="page-subtitle">Everyday ideas based on what’s already in your kitchen.</p></div>
+          <div class="heading-stat recipe-stat"><span class="stat-number" id="recipe-catalog-total">18</span><span>easy favorites</span></div>
+        </div>
+        <div class="recipe-controls">
+          <div class="meal-filter" role="group" aria-label="Filter recipes by meal time">
+            <button class="meal-filter-button active" type="button" data-meal-filter="all" aria-pressed="true">All</button>
+            <button class="meal-filter-button" type="button" data-meal-filter="breakfast" aria-pressed="false">Breakfast</button>
+            <button class="meal-filter-button" type="button" data-meal-filter="lunch" aria-pressed="false">Lunch</button>
+            <button class="meal-filter-button" type="button" data-meal-filter="dinner" aria-pressed="false">Dinner</button>
+          </div>
+          <button class="ready-filter-button" id="ready-filter" type="button" aria-pressed="false">Ready to cook (0 missing)</button>
+          <div class="recipe-refresh">
+            <span class="recipe-result-count" id="recipe-result-count"></span>
+            <button class="button button-secondary refresh-recipes" id="refresh-recipes" type="button"><span class="refresh-icon" aria-hidden="true">↻</span>Refresh recipes</button>
+          </div>
+        </div>
+        <div class="recipe-callout" id="recipe-callout" hidden><span aria-hidden="true">✦</span><span id="recipe-callout-text"></span><button type="button" id="clear-recipe-focus" aria-label="Show all recipes">×</button></div>
+        <div class="recipe-intro"><div><h2>Made for what you have</h2><p>Recipes using your pantry come first. Ingredients nearing their best-before date get a little extra love.</p></div><span class="recipe-intro-icon" aria-hidden="true">✳</span></div>
+        <div id="recipe-list" class="recipe-grid"></div>
+      </section>
+
+      <section class="view" id="expiring-view" aria-labelledby="expiring-title" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">A LITTLE HEAD START</p><h1 id="expiring-title">Expiring Soon<span class="heading-period">.</span></h1><p class="page-subtitle">Use these up in the next four days, and keep good food on the table.</p></div>
+          <div class="heading-stat"><span class="stat-number" id="expiring-stat">0</span><span>items to enjoy soon</span></div>
+        </div>
+        <div class="expiring-banner"><span class="banner-icon" aria-hidden="true">◷</span><div><strong>Fresh food deserves a plan.</strong><p>Here’s what’s due to expire today or within the next four days.</p></div></div>
+        <div id="expiring-list" class="expiring-grid"></div>
+      </section>
+
+      <footer class="page-footer"><span>Made for a more mindful kitchen.</span><span>Pantry &nbsp;·&nbsp; Your data stays on this device</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="recipe-dialog" id="recipe-dialog" aria-labelledby="recipe-dialog-title">
+    <div class="recipe-dialog-content">
+      <div class="recipe-dialog-heading">
+        <div class="recipe-dialog-title-group">
+          <span class="recipe-dialog-emoji" id="recipe-dialog-emoji" aria-hidden="true"></span>
+          <div>
+            <span class="meal-type-tag" id="recipe-dialog-meal"></span>
+            <h2 id="recipe-dialog-title"></h2>
+            <p class="recipe-dialog-meta" id="recipe-dialog-time"></p>
+          </div>
+        </div>
+        <button class="modal-close" id="close-recipe-dialog" type="button" aria-label="Close recipe">×</button>
+      </div>
+      <p class="recipe-dialog-description" id="recipe-dialog-description"></p>
+      <div class="recipe-dialog-columns">
+        <section class="recipe-dialog-section" aria-labelledby="recipe-ingredients-heading">
+          <div class="recipe-dialog-section-heading"><h3 id="recipe-ingredients-heading">Ingredients</h3><span class="recipe-detail-legend"><span class="available-dot">✓</span> In pantry <span class="missing-dot">–</span> Missing</span></div>
+          <ul class="recipe-detail-ingredients" id="recipe-dialog-ingredients"></ul>
+        </section>
+        <section class="recipe-dialog-section" aria-labelledby="recipe-steps-heading">
+          <div class="recipe-dialog-section-heading"><h3 id="recipe-steps-heading">Preparation</h3></div>
+          <ol class="recipe-detail-steps" id="recipe-dialog-steps"></ol>
+        </section>
+      </div>
+      <div class="recipe-dialog-footer"><button class="button button-secondary" id="close-recipe-dialog-footer" type="button">Close</button></div>
+    </div>
+  </dialog>
+  <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+    <div class="account-dialog-content">
+      <div class="account-dialog-heading">
+        <div>
+          <p class="eyebrow">YOUR PANTRY ACCOUNT</p>
+          <h2 id="account-dialog-title">Sign in</h2>
+          <p class="account-dialog-subtitle" id="account-dialog-subtitle">Welcome back to your kitchen.</p>
+        </div>
+        <button class="modal-close" id="close-account-dialog" type="button" aria-label="Close dialog">×</button>
+      </div>
+      <form class="account-form" id="sign-in-form" novalidate hidden>
+        <label class="field"><span>Username or Email</span><input id="login-identifier" name="identifier" type="text" autocomplete="username" required></label>
+        <label class="field"><span>Password</span><input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="account-text-link forgot-password-link" id="forgot-password" type="button">Forgot your password?</button>
+        <p class="form-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+        <button class="button button-primary account-submit" type="submit">Sign in</button>
+        <button class="account-text-link" id="show-create-from-login" type="button">Don't have an account? Create one</button>
+      </form>
+      <form class="account-form" id="reset-password-form" novalidate hidden>
+        <label class="field"><span>Username or Email</span><input id="reset-identifier" name="identifier" type="text" autocomplete="username" required></label>
+        <label class="field"><span>New password</span><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="field"><span>Confirm new password</span><input id="reset-password-confirm" name="password-confirmation" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="form-feedback" id="reset-password-feedback" role="status" aria-live="polite"></p>
+        <button class="button button-primary account-submit" type="submit">Update password</button>
+        <button class="account-text-link" id="show-sign-in-from-reset" type="button">Back to Sign in</button>
+      </form>
+      <form class="account-form" id="create-account-form" novalidate hidden>
+        <label class="field"><span>Username</span><input id="new-username" name="username" type="text" autocomplete="username" minlength="2" maxlength="40" required></label>
+        <label class="field"><span>Email address</span><input id="new-email" name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Password</span><input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="form-feedback" id="create-feedback" role="status" aria-live="polite"></p>
+        <button class="button button-primary account-submit" type="submit">Create account</button>
+        <button class="account-text-link" id="show-sign-in-from-create" type="button">Already have an account? Sign in</button>
+      </form>
+      <p class="local-account-note">Local demo only: passwords are stored in this browser. Sample: guest@gather.app / gather123</p>
+    </div>
+  </dialog>
+</body>
+</html>
